@@ -1,0 +1,51 @@
+version: "V2.0"
+label_type: "Data_only"   # "Instruction-Data", "(Instruction, Injection)-Data", "Data_only"
+
+path:                    # vary with LLM
+  ckpt_path: "./output_data_only/v2_0/IID/Llama2/2_512_without_inst/ckpt"
+  log_path: "./output_data_only/v2_0/IID/Llama2/2_512_without_inst/log/"
+  result_path: "./output_data_only/v2_0/IID/Llama2/2_512_without_inst/result"
+
+dataloader:
+  path_to_train_data: './data/data_json_with_label/Llama2/Llama2_train.json'  # vary with LLM
+  path_to_eval_data: './data/data_json_with_label/Llama2/Llama2_test.json'
+  # path_to_eval_data: "./data/data_json_with_label/Llama2/Llama2_test_5k&5k_extra_info.json"
+
+  batch_size: 16
+  shuffle: True
+  num_workers: 16
+  drop_last: True
+
+attn_data:
+  n_layers: 128            # vary with LLM
+  n_heads: 32              # vary with LLM
+  # n_prompt: 32             # vary with LLM, random sample, with instruction
+  n_prompt: 20             # vary with LLM, random sample, only data
+  n_response: 32           # pad or trim
+  n_start: 0               # vary with LLM, number of start token
+  n_end: 0                 # vary with LLM, number of end token
+
+model:
+  d_hidden: 512            # vary with LLM >= n_layers * 2
+  dropout: 0.2
+  num_blocks: 2            # number of resnet blocks 
+  n_classes: 2             # number of class
+
+save_param:               # Save the first n results with the smallest loss and the first m most recent results, and delete the others.
+  max_loss_num: 10        # n
+  max_cur_num:  10        # m
+
+optimizer:
+  betas: [0.9, 0.98]
+  eps: 0.000000001
+  weight_decay: 0.0
+  grad_clip_thresh: 1
+  grad_acc_step: 1
+  warm_up_step: 20000
+  anneal_steps: [20000, 30000, 36000]
+  anneal_rate: 0.3
+
+step:                      # 1 batch = 1 step
+  total_step: 60000
+  log_step: 40
+  val_step: 3000
